@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] O docker-compose tem um serviço Postgres de teste, em outra porta, separado do banco de desenvolvimento
 - [ ] O Vitest carrega um env de teste, e um setup recria o schema do banco uma vez por execução
