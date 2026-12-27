@@ -4,7 +4,7 @@
 
 **Blocked by:** 04
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] A entidade de role fica no módulo, continua com `defineEntity` e não muda nada no schema
 - [ ] `RoleRepository` estende `EntityRepository`, é ligado à entidade e concentra os filtros e a paginação
