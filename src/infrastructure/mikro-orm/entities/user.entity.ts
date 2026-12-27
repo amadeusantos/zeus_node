@@ -1,5 +1,5 @@
 import { defineEntity, type InferEntity, p } from '@mikro-orm/core';
-import { Role } from './role.entity.js';
+import { Role } from '../../../modules/role/role.entity.js';
 import { randomUUID } from 'crypto';
 
 export const User = defineEntity({
