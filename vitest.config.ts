@@ -11,7 +11,6 @@ export default defineConfig({
     env,
     include: ['tests/**/*.test.ts'],
     globalSetup: ['tests/global-setup.ts'],
-    setupFiles: ['tests/setup.ts'],
     fileParallelism: false,
     hookTimeout: 30000,
   },

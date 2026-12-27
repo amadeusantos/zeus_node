@@ -1,4 +1,3 @@
-import 'reflect-metadata';
 import { bootstrap } from './app.js';
 import { env } from './config/env.js';
 
