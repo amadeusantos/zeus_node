@@ -2,9 +2,9 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import argon2 from 'argon2';
 import { MikroORM, type EntityManager } from '@mikro-orm/core';
 import type { FastifyInstance } from 'fastify';
-import config from '../src/infrastructure/mikro-orm/mikro-orm.config.js';
+import config from '../src/mikro-orm.config.js';
 import { User, Role } from '../src/infrastructure/mikro-orm/index.js';
-import { setupApp } from '../src/app.js';
+import { bootstrap } from '../src/app.js';
 import { assertTestDatabase } from './guard.js';
 
 /**
@@ -39,11 +39,11 @@ export async function getEm(): Promise<EntityManager> {
 
 /** Cria o app do zero (sem listen). Lembre de chamar `app.close()` no afterAll. */
 export async function buildApp(options: { beforeReady?: (app: FastifyInstance) => void | Promise<void> } = {}) {
-  const app = await setupApp();
+  const app = await bootstrap();
   await options.beforeReady?.(app);
   await app.ready();
   if (!orm) {
-    orm = (app as unknown as { orm: MikroORM }).orm;
+    orm = app.db.orm;
     ownsOrm = false;
   }
   return app;
