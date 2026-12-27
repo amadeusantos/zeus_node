@@ -11,15 +11,17 @@ export const UserQuerySchema = z.object({
     full_name_contains: z.string().optional(),
 });
 
+export const PasswordSchema = z.string()
+    .min(8)
+    .regex(/[A-Z]/, { message: "missing uppercase letter" })
+    .regex(/[a-z]/, { message: "missing lowercase letter" })
+    .regex(/[0-9]/, { message: "missing digit" })
+    .regex(/[^A-Za-z0-9]/, { message: "missing special character" });
+
 export const UserCreateSchema = z.object({
     full_name: z.string().min(2).max(256),
     email: z.email().max(256),
-    password: z.string()
-        .min(8)
-        .regex(/[A-Z]/, { message: "missing uppercase letter" })
-        .regex(/[a-z]/, { message: "missing lowercase letter" })
-        .regex(/[0-9]/, { message: "missing digit" })
-        .regex(/[^A-Za-z0-9]/, { message: "missing special character" }),
+    password: PasswordSchema,
     active: z.boolean().optional().default(true),
     is_admin: z.boolean().optional().default(false),
     role_ids: z.array(z.uuid()).optional(),

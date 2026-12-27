@@ -1,10 +1,8 @@
 import type { EntityManager } from '@mikro-orm/core';
-import argon2 from 'argon2';
-import { randomBytes } from 'crypto';
-import { env } from '../../config/env.js';
 import { Role } from '../role/role.entity.js';
 import { UserEmailAlreadyExistsError, UserNotFoundError } from './user.errors.js';
 import type { IUser } from './user.entity.js';
+import { hashPassword } from './user.password.js';
 import type { UserFilters, UserRepository } from './user.repository.js';
 
 export interface UserCreateInput {
@@ -37,7 +35,7 @@ export class UserService {
   async create({ role_ids, password, ...data }: UserCreateInput) {
     await this.assertEmailAvailable(data.email);
 
-    const hashedPassword = await argon2.hash(password, { salt: randomBytes(env.ARGON2_SALT_LENGTH) });
+    const hashedPassword = await hashPassword(password);
     const user = this.users.create({ ...data, password: hashedPassword });
 
     if (role_ids) {
