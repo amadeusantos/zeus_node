@@ -25,6 +25,18 @@ declare module 'fastify' {
   }
 }
 
+function getErrorCode(error: unknown): string | undefined {
+  if (error instanceof Error && 'code' in error && typeof error.code === 'string') {
+    return error.code;
+  }
+  return undefined;
+}
+
+/** Erros do @fastify/jwt: `FST_JWT_*` e `FAST_JWT_*` (este último é o prefixo de `MISSING_SIGNATURE`, token sem assinatura). */
+function isJwtErrorCode(code: string | undefined): boolean {
+  return code !== undefined && (code.startsWith('FST_JWT_') || code.startsWith('FAST_JWT_'));
+}
+
 export const authPlugin = fp(async (app) => {
   await app.register(fastifyJwt, {
     secret: env.JWT_SECRET,
@@ -42,21 +54,26 @@ export const authPlugin = fp(async (app) => {
   app.decorate('authenticate', async (request: FastifyRequest) => {
     try {
       await request.jwtVerify();
-
-      const principal = await authService.loadPrincipal(request.user.sub);
-      if (!principal) {
-        throw new NotAuthenticatedError();
-      }
-
-      request.userPrincipal = principal;
     } catch (error) {
-      // Sem header: "Not authenticated". Qualquer outra falha (inclusive usuário inativo ou removido): "Token is invalid or expired".
-      const code = error instanceof Error && 'code' in error ? error.code : undefined;
+      // Sem header: "Not authenticated". Token malformado, com assinatura inválida ou expirado: "Token is invalid or expired".
+      // Qualquer outro erro não é falha de token e segue para o error handler (500).
+      const code = getErrorCode(error);
       if (code === 'FST_JWT_NO_AUTHORIZATION_IN_HEADER') {
         throw new NotAuthenticatedError();
       }
+      if (isJwtErrorCode(code)) {
+        throw new TokenInvalidError();
+      }
+      throw error;
+    }
+
+    // Usuário inativo ou removido, com token válido: "Token is invalid or expired".
+    const principal = await authService.loadPrincipal(request.user.sub);
+    if (!principal) {
       throw new TokenInvalidError();
     }
+
+    request.userPrincipal = principal;
   });
 
   app.decorate('requireAdmin', async (request: FastifyRequest, reply: FastifyReply) => {
