@@ -146,6 +146,7 @@ dist
 # Skills de agentes (restaurar com: npx skills install)
 .agents/
 .claude/skills/
+.claude/worktrees/
 .claude/settings.local.json
 
 # Env de teste local (copie de .env.test.example)

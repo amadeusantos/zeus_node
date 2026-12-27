@@ -24,7 +24,7 @@ export const userRoutes: FastifyPluginAsyncZod = async (app) => {
     return user;
   }
 
-  app.get('', { schema: { tags: ['users'], querystring: UserQuerySchema, security: [{ bearerAuth: [] }], preHandler: [authorization(true)], response: { 200: createPaginationSchema(UserMinimalSchema) } } }, async (request, reply) => {
+  app.get('', { preHandler: [authorization(true)], schema: { tags: ['users'], querystring: UserQuerySchema, security: [{ bearerAuth: [] }], response: { 200: createPaginationSchema(UserMinimalSchema) } } }, async (request, reply) => {
     const { page,
       size,
       ording,
@@ -48,7 +48,7 @@ export const userRoutes: FastifyPluginAsyncZod = async (app) => {
     return pagination(User, page, size, ording, filters);
   });
 
-  app.post('', { schema: { tags: ['users'], body: UserCreateSchema, security: [{ bearerAuth: [] }], preHandler: [authorization(true)], response: { 201: UserSchema } } }, async (request, reply) => {
+  app.post('', { preHandler: [authorization(true)], schema: { tags: ['users'], body: UserCreateSchema, security: [{ bearerAuth: [] }], response: { 201: UserSchema } } }, async (request, reply) => {
     const { email, full_name, password, active, is_admin, role_ids } = request.body;
 
     await validateEmail(email);
@@ -74,12 +74,12 @@ export const userRoutes: FastifyPluginAsyncZod = async (app) => {
     return reply.status(201).send(user);
   });
 
-  app.get('/:id', { schema: { tags: ['users'], params: z.object({ id: z.uuid() }), security: [{ bearerAuth: [] }], preHandler: [authorization(true)], response: { 200: UserSchema } } }, async (request, reply) => {
+  app.get('/:id', { preHandler: [authorization(true)], schema: { tags: ['users'], params: z.object({ id: z.uuid() }), security: [{ bearerAuth: [] }], response: { 200: UserSchema } } }, async (request, reply) => {
     const { id } = request.params;
     return await getUserById(id)
   });
 
-  app.patch('/:id', { schema: { tags: ['users'], params: z.object({ id: z.uuid() }), body: UserUpdateSchema, security: [{ bearerAuth: [] }], preHandler: [authorization(true)], response: { 200: UserSchema } } }, async (request, reply) => {
+  app.patch('/:id', { preHandler: [authorization(true)], schema: { tags: ['users'], params: z.object({ id: z.uuid() }), body: UserUpdateSchema, security: [{ bearerAuth: [] }], response: { 200: UserSchema } } }, async (request, reply) => {
     const { id } = request.params;
     const user = await getUserById(id);
     const { email, role_ids, ...updates } = request.body;
@@ -99,7 +99,7 @@ export const userRoutes: FastifyPluginAsyncZod = async (app) => {
     return user;
   });
 
-  app.delete('/:id', { schema: { tags: ['users'], params: z.object({ id: z.uuid() }), security: [{ bearerAuth: [] }], preHandler: [authorization(true)], response: { 204: z.undefined() } } }, async (request, reply) => {
+  app.delete('/:id', { preHandler: [authorization(true)], schema: { tags: ['users'], params: z.object({ id: z.uuid() }), security: [{ bearerAuth: [] }], response: { 204: z.undefined() } } }, async (request, reply) => {
     const { id } = request.params;
     const user = await getUserById(id);
 
