@@ -6,6 +6,7 @@ import { buildApp, cleanDatabase, closeTestOrm, createRole, DEFAULT_PASSWORD } f
 import { UserService, type UserCreateInput } from '../src/modules/user/user.service.js';
 import { UserEmailAlreadyExistsError, UserNotFoundError } from '../src/modules/user/user.errors.js';
 import { User } from '../src/modules/user/user.entity.js';
+import { UniqueConstraintViolationException } from '@mikro-orm/core';
 import { AppError } from '../src/modules/common/errors.js';
 
 let app: FastifyInstance;
@@ -271,5 +272,55 @@ describe('UserService.list', () => {
     const page = await service.list(1, 10, 'email', { full_name_contains: 'silva' });
 
     expect(page.result.map((u) => u.email)).toEqual(['a@example.com', 'c@example.com']);
+  });
+});
+
+describe('UserService concurrent email uniqueness (DB constraint)', () => {
+  /** Faz a checagem prévia de e-mail "não ver" o registro, simulando a corrida entre a checagem e o flush. */
+  const blindEmailCheck = () => {
+    const repo = em.getRepository(User);
+    const original = repo.findOne.bind(repo);
+    vi.spyOn(repo, 'findOne').mockImplementation(((where: any, ...rest: any[]) =>
+      where && typeof where === 'object' && 'email' in where ? Promise.resolve(null) : (original as any)(where, ...rest)) as any);
+    return new UserService(repo, em);
+  };
+
+  it('create: translates the unique violation into UserEmailAlreadyExistsError', async () => {
+    await service.create(input({ email: 'dup@example.com' }));
+    const racing = blindEmailCheck();
+
+    const promise = racing.create(input({ email: 'dup@example.com' }));
+
+    await expect(promise).rejects.toBeInstanceOf(UserEmailAlreadyExistsError);
+    await expect(promise).rejects.toMatchObject({ statusCode: 409 });
+  });
+
+  it('create: leaves the em usable after the failure', async () => {
+    await service.create(input({ email: 'dup@example.com' }));
+    const racing = blindEmailCheck();
+    await expect(racing.create(input({ email: 'dup@example.com' }))).rejects.toBeInstanceOf(UserEmailAlreadyExistsError);
+
+    await expect(racing.create(input({ email: 'other@example.com' }))).resolves.toMatchObject({ email: 'other@example.com' });
+  });
+
+  it('update: translates the unique violation into UserEmailAlreadyExistsError', async () => {
+    await service.create(input({ email: 'taken@example.com' }));
+    const other = await service.create(input({ email: 'other@example.com' }));
+    const racing = blindEmailCheck();
+
+    await expect(racing.update(other.id, { email: 'taken@example.com' })).rejects.toBeInstanceOf(UserEmailAlreadyExistsError);
+  });
+
+  it('does not turn another unique violation (primary key) into a 409', async () => {
+    const first = await service.create(input({ email: 'a@example.com' }));
+    const otherEm = app.db.orm.em.fork();
+    const racing = new UserService(otherEm.getRepository(User), otherEm);
+    const conflicting = { ...input({ email: 'b@example.com' }), id: first.id } as UserCreateInput;
+
+    const err = await racing.create(conflicting).catch((e) => e);
+
+    expect(err).not.toBeInstanceOf(UserEmailAlreadyExistsError);
+    expect(err).not.toBeInstanceOf(AppError);
+    expect(err).toBeInstanceOf(UniqueConstraintViolationException);
   });
 });

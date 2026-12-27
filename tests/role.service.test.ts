@@ -1,10 +1,11 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import type { EntityManager } from '@mikro-orm/core';
 import { buildApp, cleanDatabase, closeTestOrm } from './helpers.js';
 import { RoleService } from '../src/modules/role/role.service.js';
 import { RoleNameAlreadyExistsError, RoleNotFoundError } from '../src/modules/role/role.errors.js';
 import { Role } from '../src/modules/role/role.entity.js';
+import { UniqueConstraintViolationException } from '@mikro-orm/core';
 import { AppError } from '../src/modules/common/errors.js';
 
 let app: FastifyInstance;
@@ -155,5 +156,54 @@ describe('RoleService.list', () => {
 
     expect(inactive.result.map((r) => r.name)).toEqual(['b-role']);
     expect(active.total_items).toBe(2);
+  });
+});
+
+describe('RoleService concurrent name uniqueness (DB constraint)', () => {
+  /** Faz a checagem prévia de nome "não ver" o registro, simulando a corrida entre a checagem e o flush. */
+  const blindNameCheck = () => {
+    const repo = em.getRepository(Role);
+    const original = repo.findOne.bind(repo);
+    vi.spyOn(repo, 'findOne').mockImplementation(((where: any, ...rest: any[]) =>
+      where && typeof where === 'object' && 'name' in where ? Promise.resolve(null) : (original as any)(where, ...rest)) as any);
+    return new RoleService(repo, em);
+  };
+
+  it('create: translates the unique violation into RoleNameAlreadyExistsError', async () => {
+    await service.create(input({ name: 'dup' }));
+    const racing = blindNameCheck();
+
+    const promise = racing.create(input({ name: 'dup' }));
+
+    await expect(promise).rejects.toBeInstanceOf(RoleNameAlreadyExistsError);
+    await expect(promise).rejects.toMatchObject({ statusCode: 409 });
+  });
+
+  it('create: leaves the em usable after the failure', async () => {
+    await service.create(input({ name: 'dup' }));
+    const racing = blindNameCheck();
+    await expect(racing.create(input({ name: 'dup' }))).rejects.toBeInstanceOf(RoleNameAlreadyExistsError);
+
+    await expect(racing.create(input({ name: 'other' }))).resolves.toMatchObject({ name: 'other' });
+  });
+
+  it('update: translates the unique violation into RoleNameAlreadyExistsError', async () => {
+    await service.create(input({ name: 'taken' }));
+    const other = await service.create(input({ name: 'other' }));
+    const racing = blindNameCheck();
+
+    await expect(racing.update(other.id, { name: 'taken' })).rejects.toBeInstanceOf(RoleNameAlreadyExistsError);
+  });
+
+  it('does not turn another unique violation (primary key) into a 409', async () => {
+    const first = await service.create(input({ name: 'a' }));
+    const otherEm = app.db.orm.em.fork();
+    const racing = new RoleService(otherEm.getRepository(Role), otherEm);
+
+    const err = await racing.create({ ...input({ name: 'b' }), id: first.id } as any).catch((e) => e);
+
+    expect(err).not.toBeInstanceOf(RoleNameAlreadyExistsError);
+    expect(err).not.toBeInstanceOf(AppError);
+    expect(err).toBeInstanceOf(UniqueConstraintViolationException);
   });
 });

@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] `UserService` (criar e atualizar) e `RoleService` (criar e atualizar) traduzem a violação de constraint única do banco no mesmo erro de domínio 409 que a checagem prévia já lança
 - [ ] A checagem prévia continua existindo, e o caso comum (sem corrida) não muda
