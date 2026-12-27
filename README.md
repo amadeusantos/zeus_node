@@ -26,10 +26,12 @@ Cada módulo tem três camadas: `*.routes.ts` (HTTP), `*.service.ts` (regras de 
 | --- | --- |
 | `npm run dev` | Sobe o servidor com `tsx` e o `.env` |
 | `npm run build` | Compila para `dist/` |
-| `npm start` | Roda `dist/server.js` (precisa do `build`; as variáveis do `.env` devem estar no ambiente) |
+| `npm start` | Roda `dist/server.js` (precisa do `build`) e carrega o `.env` se ele existir (veja abaixo) |
 | `npm test` | Roda os testes (Vitest, contra o Postgres de teste) |
 | `npm run migration:*` | Migrations (veja abaixo) |
 | `npm run seed` | Cria o admin inicial (veja abaixo) |
+
+O `npm start` usa `node --env-file-if-exists=.env` (Node 22.9 ou superior): se o `.env` existe, ele é carregado; se não existe, o Node só avisa e segue, então as variáveis podem vir direto do ambiente (por exemplo, num container). Se a mesma variável estiver no ambiente e no `.env`, vale a do ambiente.
 
 ## Migrations
 
