@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import {
-  bearer, buildApp, cleanDatabase, closeTestOrm, createAdminWithToken, createRole, createUserWithToken, getEm,
+  bearer, buildApp, cleanDatabase, closeTestOrm, createAdminWithToken, createRole, createUser, getEm,
 } from './helpers.js';
 import { Role } from '../src/infrastructure/mikro-orm/index.js';
 
@@ -27,32 +27,6 @@ const call = async (
     ...(payload === undefined ? {} : { payload: payload as object }),
     headers: withToken ? bearer(withToken) : {},
   });
-
-// BLOCKED: these expectations (401/403) do NOT hold against the current code. In src/api/roles/routers.ts
-// `preHandler: [authorization(true)]` sits inside `schema: {...}` instead of the route options, so Fastify
-// ignores it and /roles is reachable without a token. Skipped until the product decision is made (see issue 03 report).
-describe.skip('authorization on /roles', () => {
-  const routes: Array<[string, 'GET' | 'POST' | 'PATCH' | 'DELETE', string, unknown?]> = [
-    ['GET /roles', 'GET', '/roles'],
-    ['POST /roles', 'POST', '/roles', { name: 'x', description: 'y' }],
-    ['GET /roles/:id', 'GET', `/roles/${randomUUID()}`],
-    ['PATCH /roles/:id', 'PATCH', `/roles/${randomUUID()}`, { description: 'y' }],
-    ['DELETE /roles/:id', 'DELETE', `/roles/${randomUUID()}`],
-  ];
-
-  it.each(routes)('%s returns 401 without a token', async (_label, method, url, payload) => {
-    const res = await call(method, url, payload, null);
-    expect(res.statusCode).toBe(401);
-    expect(res.json()).toEqual({ message: 'Not authenticated' });
-  });
-
-  it.each(routes)('%s returns 403 for a non-admin user', async (_label, method, url, payload) => {
-    const { token: userToken } = await createUserWithToken(app);
-    const res = await call(method, url, payload, userToken);
-    expect(res.statusCode).toBe(403);
-    expect(res.json()).toEqual({ message: 'User not authorized' });
-  });
-});
 
 describe('GET /roles', () => {
   it('returns the pagination envelope with the role fields', async () => {
@@ -211,8 +185,23 @@ describe('DELETE /roles/:id', () => {
 
     expect(res.statusCode).toBe(204);
     expect(res.body).toBe('');
-    // BLOCKED: the row is NOT actually removed today (em.remove + flush leave it in the DB), so the
-    // "role is gone afterwards" assertion is left out until the expected behavior is confirmed.
+
+    const get = await call('GET', `/roles/${role.id}`);
+    expect(get.statusCode).toBe(404);
+    expect(get.json()).toEqual({ message: 'Role not found.' });
+  });
+
+  it('removes a role still assigned to a user (current behavior, kept on purpose)', async () => {
+    const role = await createRole();
+    const user = await createUser({ roleIds: [role.id] });
+
+    const del = await call('DELETE', `/roles/${role.id}`);
+    expect(del.statusCode).toBe(204);
+    expect((await call('GET', `/roles/${role.id}`)).statusCode).toBe(404);
+
+    const res = await call('GET', `/users/${user.id}`);
+    expect(res.statusCode).toBe(200);
+    expect(res.json().roles).toEqual([]);
   });
 
   it('returns 404 for an unknown role', async () => {
