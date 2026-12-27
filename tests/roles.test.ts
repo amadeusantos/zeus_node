@@ -2,9 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import {
-  bearer, buildApp, cleanDatabase, closeTestOrm, createAdminWithToken, createRole, createUser, getEm,
+  bearer, buildApp, cleanDatabase, closeTestOrm, createAdminWithToken, createRole, createUser,
 } from './helpers.js';
-import { Role } from '../src/infrastructure/mikro-orm/index.js';
 
 let app: FastifyInstance;
 let token: string;
@@ -98,8 +97,8 @@ describe('POST /roles', () => {
     expect(res.statusCode).toBe(201);
     expect(res.json()).toEqual({ id: expect.any(String), name: 'editor', description: 'can edit', active: true });
 
-    const saved = await (await getEm()).findOne(Role, { id: res.json().id });
-    expect(saved).toMatchObject({ name: 'editor', description: 'can edit', active: true });
+    const saved = await call('GET', `/roles/${res.json().id}`);
+    expect(saved.json()).toEqual(res.json());
   });
 
   it('honors active=false', async () => {
@@ -114,7 +113,7 @@ describe('POST /roles', () => {
 
     expect(res.statusCode).toBe(409);
     expect(res.json()).toEqual({ message: 'Role name already exists.' });
-    expect(await (await getEm()).count(Role, { name: 'editor' })).toBe(1);
+    expect((await call('GET', '/roles?name=editor')).json().total_items).toBe(1);
   });
 });
 
@@ -141,8 +140,8 @@ describe('PATCH /roles/:id', () => {
 
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({ id: role.id, name: 'editor', description: 'new', active: false });
-    const saved = await (await getEm()).findOneOrFail(Role, { id: role.id });
-    expect(saved).toMatchObject({ name: 'editor', description: 'new', active: false });
+    const saved = await call('GET', `/roles/${role.id}`);
+    expect(saved.json()).toEqual({ id: role.id, name: 'editor', description: 'new', active: false });
   });
 
   it('renames the role to a free name', async () => {
@@ -168,7 +167,7 @@ describe('PATCH /roles/:id', () => {
 
     expect(res.statusCode).toBe(409);
     expect(res.json()).toEqual({ message: 'Role name already exists.' });
-    expect((await (await getEm()).findOneOrFail(Role, { id: role.id })).name).toBe('editor');
+    expect((await call('GET', `/roles/${role.id}`)).json().name).toBe('editor');
   });
 
   it('returns 404 for an unknown role', async () => {
