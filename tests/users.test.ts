@@ -130,6 +130,19 @@ describe('POST /users', () => {
     expect(got.json().roles).toHaveLength(2);
   });
 
+  it('ignores role_ids that do not exist, without an error', async () => {
+    // Records current behavior: unknown role ids are silently dropped (em.find with $in), no 4xx.
+    const role = await createRole({ name: 'editor' });
+    const res = await call('POST', '/users', validBody({ role_ids: [role.id, randomUUID()] }));
+
+    expect(res.statusCode).toBe(201);
+    expect(res.json().roles).toEqual([{ id: role.id, name: 'editor' }]);
+
+    const patched = await call('PATCH', `/users/${res.json().id}`, { role_ids: [randomUUID()] });
+    expect(patched.statusCode).toBe(200);
+    expect(patched.json().roles).toEqual([]);
+  });
+
   it.each([
     ['too short', 'Ab1!xyz'],
     ['missing uppercase', 'passw0rd!x'],
@@ -240,14 +253,17 @@ describe('PATCH /users/:id', () => {
 });
 
 describe('DELETE /users/:id', () => {
-  it('returns 204', async () => {
+  it('returns 204 and the user no longer exists', async () => {
     const user = await createUser();
     const res = await call('DELETE', `/users/${user.id}`);
 
     expect(res.statusCode).toBe(204);
     expect(res.body).toBe('');
-    // NOTE: the ticket also asks to assert the user is gone afterwards, but today a
-    // GET after DELETE still returns 200 and the row stays in the database (open question).
+    const after = await call('GET', `/users/${user.id}`);
+    expect(after.statusCode).toBe(404);
+    expect(after.json()).toEqual({ message: 'User not found' });
+    const em = await getEm();
+    expect(await em.count(User, { id: user.id })).toBe(0);
   });
 
   it('returns 404 User not found for an unknown id', async () => {
