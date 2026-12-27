@@ -4,7 +4,7 @@
 
 **Blocked by:** 05, 07
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] `@mikro-orm/seeder` está instalado e configurado, com um script npm para rodar o seeder
 - [ ] `ADMIN_EMAIL` e `ADMIN_PASSWORD` estão no schema do env (obrigatórias só para o seeder) e no `.env.example`
