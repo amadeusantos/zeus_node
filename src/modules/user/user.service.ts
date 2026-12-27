@@ -1,4 +1,5 @@
 import type { EntityManager } from '@mikro-orm/core';
+import { isUniqueViolation } from '../common/db-errors.js';
 import { Role } from '../role/role.entity.js';
 import { UserEmailAlreadyExistsError, UserNotFoundError } from './user.errors.js';
 import type { IUser } from './user.entity.js';
@@ -43,7 +44,7 @@ export class UserService {
     }
 
     // Um único flush: o usuário e a pivot `user_roles` são gravados na mesma transação.
-    await this.em.flush();
+    await this.flushUniqueEmail();
 
     return user;
   }
@@ -72,7 +73,7 @@ export class UserService {
     }
 
     Object.assign(user, updates);
-    await this.em.flush();
+    await this.flushUniqueEmail();
 
     return user;
   }
@@ -82,6 +83,22 @@ export class UserService {
 
     this.em.remove(user);
     await this.em.flush();
+  }
+
+  /**
+   * Flush que traduz a violação de `users_email_unique` (corrida entre a checagem prévia e o insert) em 409.
+   * Após a falha o `em` é limpo: a transação já foi revertida e as entidades pendentes não devem ser regravadas.
+   */
+  private async flushUniqueEmail() {
+    try {
+      await this.em.flush();
+    } catch (error) {
+      if (isUniqueViolation(error, 'users_email_unique')) {
+        this.em.clear();
+        throw new UserEmailAlreadyExistsError();
+      }
+      throw error;
+    }
   }
 
   private async assertEmailAvailable(email: string) {

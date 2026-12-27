@@ -1,4 +1,5 @@
 import type { EntityManager } from '@mikro-orm/core';
+import { isUniqueViolation } from '../common/db-errors.js';
 import { RoleNameAlreadyExistsError, RoleNotFoundError } from './role.errors.js';
 import type { RoleFilters, RoleRepository } from './role.repository.js';
 
@@ -22,7 +23,7 @@ export class RoleService {
     await this.assertNameAvailable(data.name);
 
     const role = this.roles.create(data);
-    await this.em.flush();
+    await this.flushUniqueName();
 
     return role;
   }
@@ -47,7 +48,7 @@ export class RoleService {
     }
 
     Object.assign(role, updates);
-    await this.em.flush();
+    await this.flushUniqueName();
 
     return role;
   }
@@ -57,6 +58,22 @@ export class RoleService {
 
     this.em.remove(role);
     await this.em.flush();
+  }
+
+  /**
+   * Flush que traduz a violação de `roles_name_unique` (corrida entre a checagem prévia e o insert) em 409.
+   * Após a falha o `em` é limpo: a transação já foi revertida e as entidades pendentes não devem ser regravadas.
+   */
+  private async flushUniqueName() {
+    try {
+      await this.em.flush();
+    } catch (error) {
+      if (isUniqueViolation(error, 'roles_name_unique')) {
+        this.em.clear();
+        throw new RoleNameAlreadyExistsError();
+      }
+      throw error;
+    }
   }
 
   private async assertNameAvailable(name: string) {
