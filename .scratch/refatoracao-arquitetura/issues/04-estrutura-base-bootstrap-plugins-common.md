@@ -4,7 +4,7 @@
 
 **Blocked by:** 02, 03
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] `bootstrap()` monta e retorna o app sem chamar `listen`; o servidor só chama `bootstrap()` e `listen`
 - [ ] `APP_PORT` faz parte do env validado com Zod (default 3000)
