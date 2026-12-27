@@ -9,6 +9,7 @@ const envSchema = z.object({
     DB_PORT: z.coerce.number().default(5432),
     DB_POOL_SIZE: z.coerce.number().default(5),
     JWT_SECRET: z.string().nonempty(),
+    APP_PORT: z.coerce.number().int().positive().default(3000),
     ARGON2_SALT_LENGTH: z.coerce.number().int().positive().default(16),
 })
 

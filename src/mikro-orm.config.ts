@@ -1,6 +1,6 @@
 import { defineConfig } from '@mikro-orm/postgresql';
-import { User, Role } from './entities/index.js';
-import { env } from '../../config/index.js';
+import { User, Role } from './infrastructure/mikro-orm/entities/index.js';
+import { env } from './config/env.js';
 
 export default defineConfig({
   entities: [User, Role],

@@ -1,4 +1,5 @@
 import { EntitySchemaWithMeta, FilterQuery, InferEntity, RequestContext } from "@mikro-orm/core";
+import { z } from "zod";
 
 export async function pagination<T extends EntitySchemaWithMeta>(entity: T, page: number, size: number, ording?: string, filters?: FilterQuery<InferEntity<T>>) {
     const offset = (page - 1) * size;
@@ -28,3 +29,12 @@ export async function pagination<T extends EntitySchemaWithMeta>(entity: T, page
         result,
     };
 }
+
+export const createPaginationSchema = <T extends z.ZodType>(resultSchema: T) =>
+    z.object({
+        page: z.number(),
+        size: z.number(),
+        total_items: z.number(),
+        total_pages: z.number(),
+        result: z.array(resultSchema),
+    });
