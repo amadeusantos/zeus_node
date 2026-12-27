@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { ActiveQuerySchema } from '../common/query.schemas.js';
 
 export const RoleQuerySchema = z.object({
     page: z.coerce.number().optional().default(1),
     size: z.coerce.number().optional().default(10),
     ording: z.string().optional(),
     name: z.string().optional(),
-    active: z.coerce.boolean().optional(),
+    active: ActiveQuerySchema.optional(),
 });
 
 export const RoleSchema = z.object({

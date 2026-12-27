@@ -1,5 +1,6 @@
 import { Collection } from '@mikro-orm/core';
 import { z } from 'zod';
+import { ActiveQuerySchema } from '../common/query.schemas.js';
 import type { IRole } from '../role/role.entity.js';
 
 export const UserQuerySchema = z.object({
@@ -7,7 +8,7 @@ export const UserQuerySchema = z.object({
     size: z.coerce.number().optional().default(10),
     ording: z.string().optional(),
     email: z.email().optional(),
-    active: z.coerce.boolean().optional(),
+    active: ActiveQuerySchema.optional(),
     full_name_contains: z.string().optional(),
 });
 

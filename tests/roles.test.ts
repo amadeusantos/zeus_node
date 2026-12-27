@@ -79,14 +79,20 @@ describe('GET /roles', () => {
     expect(res.json().result.map((r: { name: string }) => r.name)).toEqual(['on']);
   });
 
-  it('treats ?active=false as true (z.coerce.boolean turns any non-empty string into true)', async () => {
-    // Current (odd) behavior, same as in /users: "false" is a non-empty string, so it coerces to true.
+  it('filters by active=false, returning only inactive roles', async () => {
     await createRole({ name: 'on', active: true });
     await createRole({ name: 'off', active: false });
 
     const res = await call('GET', '/roles?active=false');
     expect(res.statusCode).toBe(200);
-    expect(res.json().result.map((r: { name: string }) => r.name)).toEqual(['on']);
+    expect(res.json().result.map((r: { name: string }) => r.name)).toEqual(['off']);
+  });
+
+  it.each(['talvez', '1', '0', 'yes', ''])('returns 422 for an invalid active value (%j)', async (value) => {
+    const res = await call('GET', `/roles?active=${value}`);
+
+    expect(res.statusCode).toBe(422);
+    expect(Object.keys(res.json().details).sort()).toEqual(['issues', 'message', 'type']);
   });
 });
 
