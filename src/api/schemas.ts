@@ -1,14 +1,5 @@
 import { z } from 'zod';
 
-export const createPaginationSchema = <T extends z.ZodType>(resultSchema: T) =>
-    z.object({
-        page: z.number(),
-        size: z.number(),
-        total_items: z.number(),
-        total_pages: z.number(),
-        result: z.array(resultSchema),
-    });
-
 export const UserMinimalSchema = z.object({
     id: z.string(),
     full_name: z.string(),

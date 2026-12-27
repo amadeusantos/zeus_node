@@ -1,24 +1,14 @@
-export class CoreException extends Error {
-  constructor(readonly statusCode: number, readonly message: string) {
-    super(message);
-    this.name = 'CoreException';
-  }
-}
+import {
+  AppError,
+  ForbiddenError,
+  NotAuthenticatedError,
+  TokenInvalidError,
+} from '../modules/common/errors.js';
 
-export class NotAuthenticatedException extends CoreException {
-  constructor() {
-    super(401, 'Not authenticated');
-  }
-}
-
-export class TokenInvalidException extends CoreException {
-  constructor() {
-    super(401, 'Token is invalid or expired');
-  }
-}
-
-export class ForbiddenException extends CoreException {
-  constructor() {
-    super(403, 'User not authorized');
-  }
-}
+// Aliases mantidos para as rotas antigas (issues 06 a 08 as substituem pelos módulos).
+export {
+  AppError as CoreException,
+  ForbiddenError as ForbiddenException,
+  NotAuthenticatedError as NotAuthenticatedException,
+  TokenInvalidError as TokenInvalidException,
+};

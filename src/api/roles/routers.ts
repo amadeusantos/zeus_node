@@ -1,7 +1,6 @@
 import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { RoleCreateSchema, RoleQuerySchema, RoleSchema, RoleUpdateSchema } from './schemas.js';
-import { createPaginationSchema } from '../schemas.js';
-import { pagination } from '../database.js';
+import { createPaginationSchema, pagination } from '../../modules/common/pagination.js';
 import { IRole, Role } from '../../infrastructure/mikro-orm/entities/role.entity.js';
 import { FilterQuery, RequestContext } from '@mikro-orm/core';
 import { validateName } from './validations.js';

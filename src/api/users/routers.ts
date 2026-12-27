@@ -1,5 +1,5 @@
 import { IUser, User } from '../../infrastructure/mikro-orm/entities/user.entity.js';
-import { pagination } from '../database.js';
+import { createPaginationSchema, pagination } from '../../modules/common/pagination.js';
 import { FilterQuery, RequestContext } from '@mikro-orm/core';
 import { UserNotFoundException } from './exceptions.js';
 import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
@@ -8,10 +8,10 @@ import { validateEmail } from './validations.js';
 import argon2 from 'argon2';
 import { randomBytes } from 'crypto';
 import z from 'zod';
-import { createPaginationSchema, UserMinimalSchema } from '../schemas.js';
+import { UserMinimalSchema } from '../schemas.js';
 import { authorization } from '../authentication.js';
 import { syncRoles } from './actions.js';
-import { env } from '../../config/index.js';
+import { env } from '../../config/env.js';
 
 export const userRoutes: FastifyPluginAsyncZod = async (app) => {
   async function getUserById(id: string) {
