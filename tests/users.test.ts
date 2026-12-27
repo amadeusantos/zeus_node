@@ -74,14 +74,20 @@ describe('GET /users', () => {
     expect(res.json().result.map((u: any) => u.email)).toEqual(['admin@example.com']);
   });
 
-  it('KNOWN BUG: ?active=false filters as true (z.coerce.boolean turns the string "false" into true)', async () => {
-    // Bug conhecido e fora do escopo da refatoração: o comportamento esperado seria listar só inativos.
+  it('filters by active=false, returning only inactive users', async () => {
     await createUser({ email: 'off@example.com', active: false });
     const res = await call('GET', '/users?active=false');
 
     expect(res.statusCode).toBe(200);
-    expect(res.json().result.map((u: any) => u.email)).toEqual(['admin@example.com']);
-    expect(res.json().result.every((u: any) => u.active === true)).toBe(true);
+    expect(res.json().result.map((u: any) => u.email)).toEqual(['off@example.com']);
+    expect(res.json().result.every((u: any) => u.active === false)).toBe(true);
+  });
+
+  it.each(['talvez', '1', '0', 'yes', ''])('returns 422 for an invalid active value (%j)', async (value) => {
+    const res = await call('GET', `/users?active=${value}`);
+
+    expect(res.statusCode).toBe(422);
+    expect(Object.keys(res.json().details).sort()).toEqual(['issues', 'message', 'type']);
   });
 
   it('filters by full_name_contains ignoring case', async () => {
