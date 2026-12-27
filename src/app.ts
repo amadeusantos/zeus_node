@@ -5,7 +5,7 @@ import { env } from './config/env.js';
 import { ormPlugin } from './plugins/orm.js';
 import { errorHandlerPlugin } from './plugins/error-handler.js';
 import { swaggerPlugin } from './plugins/swagger.js';
-import { userRoutes } from './api/users/routers.js';
+import { userRoutes } from './modules/user/user.routes.js';
 import { roleRoutes } from './modules/role/role.routes.js';
 import { authRoutes } from './api/auth/routers.js';
 

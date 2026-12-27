@@ -1,6 +1,7 @@
 import { defineEntity, type InferEntity, p } from '@mikro-orm/core';
-import { Role } from '../../../modules/role/role.entity.js';
 import { randomUUID } from 'crypto';
+import { Role } from '../role/role.entity.js';
+import { UserRepository } from './user.repository.js';
 
 export const User = defineEntity({
   name: 'users',
@@ -13,6 +14,8 @@ export const User = defineEntity({
     is_admin: p.boolean().default(false).index(),
     roles: () => p.manyToMany(Role).pivotTable('user_roles'),
   },
+  repository: () => UserRepository,
 });
 
-export type IUser = InferEntity<typeof User>;
+// Interface (resolvida de forma preguiçosa) para quebrar a circularidade entre a entidade e o repositório.
+export interface IUser extends InferEntity<typeof User> {}

@@ -1,7 +1,7 @@
 import { FastifyRequest } from 'fastify';
 import { ForbiddenException, NotAuthenticatedException, TokenInvalidException } from './exceptions.js';
 import { RequestContext } from '@mikro-orm/core';
-import { User } from '../infrastructure/mikro-orm/index.js';
+import { User } from '../modules/user/user.entity.js';
 import { UserPrincipal } from './schemas.js';
 
 declare module '@fastify/jwt' {
