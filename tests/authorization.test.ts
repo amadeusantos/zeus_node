@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
-import { bearer, buildApp, cleanDatabase, closeTestOrm, createAdminWithToken, createUserWithToken } from './helpers.js';
+import { DEFAULT_PASSWORD, bearer, buildApp, cleanDatabase, closeTestOrm, createAdminWithToken, createUserWithToken } from './helpers.js';
 
 let app: FastifyInstance;
 beforeAll(async () => { app = await buildApp(); });
@@ -11,7 +11,7 @@ const ID = '11111111-1111-4111-8111-111111111111';
 
 // Bodies are valid on purpose: Fastify validates the request before running the
 // preHandler, so an invalid body would answer 422 and hide a missing authorization.
-const validUserBody = { full_name: 'Some One', email: 'some.one@example.com', password: 'Passw0rd!x' };
+const validUserBody = { full_name: 'Some One', email: 'some.one@example.com', password: DEFAULT_PASSWORD };
 const validRoleBody = { name: 'some-role', description: 'some role' };
 
 const routes: { method: 'GET' | 'POST' | 'PATCH' | 'DELETE'; url: string; payload?: object }[] = [
