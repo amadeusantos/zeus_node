@@ -8,7 +8,12 @@
     "dev": "tsx --env-file=.env src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "test": "vitest"
+    "test": "vitest",
+    "mikro-orm": "tsx --env-file=.env node_modules/@mikro-orm/cli/cli.js",
+    "migration:create": "npm run mikro-orm -- migration:create",
+    "migration:up": "npm run mikro-orm -- migration:up",
+    "migration:pending": "npm run mikro-orm -- migration:pending",
+    "migration:list": "npm run mikro-orm -- migration:list"
   },
   "keywords": [],
   "author": "",
@@ -19,6 +24,7 @@
     "@fastify/swagger": "^9.7.0",
     "@fastify/swagger-ui": "^6.1.2",
     "@mikro-orm/core": "^7.0.6",
+    "@mikro-orm/migrations": "^7.0.6",
     "@mikro-orm/postgresql": "^7.0.6",
     "@mikro-orm/reflection": "^7.0.6",
     "argon2": "^0.44.0",

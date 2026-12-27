@@ -1,4 +1,5 @@
 import { defineConfig } from '@mikro-orm/postgresql';
+import { Migrator } from '@mikro-orm/migrations';
 import { User, Role } from './infrastructure/mikro-orm/entities/index.js';
 import { env } from './config/env.js';
 
@@ -10,5 +11,11 @@ export default defineConfig({
   host: env.DB_HOST,
   port: env.DB_PORT,
   pool: { max: env.DB_POOL_SIZE },
+  extensions: [Migrator],
+  migrations: {
+    path: 'dist/migrations',
+    pathTs: 'src/migrations',
+    snapshot: false,
+  },
   debug: env.NODE_ENV === 'dev',
 });
