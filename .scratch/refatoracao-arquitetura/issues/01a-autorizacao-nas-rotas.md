@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] Nas 10 rotas de `/users` e `/roles`, a autorização de admin roda de fato, com o `preHandler` nas opções da rota, fora de `schema`
 - [ ] Sem token: 401 `Not authenticated`
