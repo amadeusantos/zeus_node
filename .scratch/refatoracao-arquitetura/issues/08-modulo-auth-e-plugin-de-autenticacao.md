@@ -4,7 +4,7 @@
 
 **Blocked by:** 07
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] O plugin de autenticação registra o `@fastify/jwt` (HS512, validade de 1 dia, `sub` = id do usuário) e decora `authenticate` e `requireAdmin`
 - [ ] `authenticate` preenche o `userPrincipal` da requisição só com as roles ativas, e rejeita usuários inativos ou removidos

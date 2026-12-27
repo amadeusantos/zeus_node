@@ -26,3 +26,8 @@ export const RoleUpdateSchema = z.object({
     description: z.string().optional(),
     active: z.boolean().optional(),
 });
+
+export const RoleMinimalSchema = z.object({
+    id: z.string(),
+    name: z.string(),
+});

@@ -1,13 +1,12 @@
 import fastify from 'fastify';
-import fastifyJwt from '@fastify/jwt';
 import { serializerCompiler, validatorCompiler, type ZodTypeProvider } from 'fastify-type-provider-zod';
-import { env } from './config/env.js';
 import { ormPlugin } from './plugins/orm.js';
 import { errorHandlerPlugin } from './plugins/error-handler.js';
 import { swaggerPlugin } from './plugins/swagger.js';
 import { userRoutes } from './modules/user/user.routes.js';
 import { roleRoutes } from './modules/role/role.routes.js';
-import { authRoutes } from './api/auth/routers.js';
+import { authPlugin } from './plugins/auth.js';
+import { authRoutes } from './modules/auth/auth.routes.js';
 
 export async function bootstrap() {
   const app = fastify({
@@ -25,14 +24,7 @@ export async function bootstrap() {
   await app.register(errorHandlerPlugin);
   await app.register(swaggerPlugin);
 
-  // Será movido para o plugin de auth na issue 08.
-  await app.register(fastifyJwt, {
-    secret: env.JWT_SECRET,
-    sign: {
-      expiresIn: '1d',
-      algorithm: 'HS512',
-    },
-  });
+  await app.register(authPlugin);
 
   app.get('/health', async () => ({ status: 'ok' }));
 
