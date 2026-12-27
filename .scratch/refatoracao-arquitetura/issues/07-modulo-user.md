@@ -4,7 +4,7 @@
 
 **Blocked by:** 06
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] A entidade de user fica no módulo, referencia a role do módulo `role` e não muda nada no schema (incluindo a pivot `user_roles`)
 - [ ] `UserRepository` concentra os filtros (`email`, `active`, `full_name_contains`) e a paginação
