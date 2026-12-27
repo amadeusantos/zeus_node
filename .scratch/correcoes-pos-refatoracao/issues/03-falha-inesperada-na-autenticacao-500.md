@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] Sem header de autorização continua 401 `Not authenticated`
 - [ ] Token malformado, com assinatura inválida ou expirado continua 401 `Token is invalid or expired`
