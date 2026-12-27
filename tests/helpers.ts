@@ -17,10 +17,19 @@ export const DEFAULT_PASSWORD = generatePassword();
 export const WRONG_PASSWORD = generatePassword();
 
 let orm: MikroORM | undefined;
+let ownsOrm = false;
 
-/** ORM próprio dos testes, para preparar e limpar dados direto no banco. */
+/**
+ * ORM usado pelos testes para preparar e limpar dados. Reaproveita o ORM do app
+ * (`buildApp`): as entidades (`defineEntity`) são singletons de módulo, e um segundo
+ * `MikroORM.init` no mesmo processo faz o metadata das entidades apontar para o ORM
+ * errado, e o `em.remove()` do app deixa de gerar o DELETE (veja tests/delete.test.ts).
+ */
 async function getOrm() {
-  orm ??= await MikroORM.init(config);
+  if (!orm) {
+    orm = await MikroORM.init(config);
+    ownsOrm = true;
+  }
   return orm;
 }
 
@@ -32,6 +41,10 @@ export async function getEm(): Promise<EntityManager> {
 export async function buildApp() {
   const app = await setupApp();
   await app.ready();
+  if (!orm) {
+    orm = (app as unknown as { orm: MikroORM }).orm;
+    ownsOrm = false;
+  }
   return app;
 }
 
@@ -42,8 +55,10 @@ export async function cleanDatabase() {
 }
 
 export async function closeTestOrm() {
-  await orm?.close();
+  // O ORM do app é fechado por `app.close()`.
+  if (ownsOrm) await orm?.close();
   orm = undefined;
+  ownsOrm = false;
 }
 
 type UserOverrides = Partial<{
