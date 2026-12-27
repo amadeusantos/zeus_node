@@ -1,13 +1,23 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { EntityManager } from '@mikro-orm/core';
 import type { FastifyInstance } from 'fastify';
 import { bearer, buildApp, cleanDatabase, closeTestOrm, createAdminWithToken } from './helpers.js';
 
 let app: FastifyInstance;
 let token: string;
-// Single app (and single ORM) per file: see CLAUDE.md. The 500 is provoked by making the
-// ORM fail on a real route, without touching src/ and without a second app.
-beforeAll(async () => { app = await buildApp(); });
+// Single app (and single ORM) per file: see CLAUDE.md. The 500 is provoked by test-only routes
+// registered before ready(), so it does not depend on any internal detail of the app.
+beforeAll(async () => {
+  app = await buildApp({
+    beforeReady: (a) => {
+      a.get('/__test/boom', async () => {
+        throw new Error('secret internal detail: postgres://user:pass@host/db');
+      });
+      a.get('/__test/boom-typeerror', async () => {
+        (null as unknown as { x: { y: number } }).x.y = 1;
+      });
+    },
+  });
+});
 afterAll(async () => { await app.close(); await closeTestOrm(); });
 beforeEach(async () => {
   await cleanDatabase();
@@ -32,11 +42,9 @@ describe('generic error format', () => {
   });
 
   it('returns 500 { message: "Internal server error." } for an unexpected error, without internal details', async () => {
-    vi.spyOn(EntityManager.prototype, 'findAndCount')
-      .mockRejectedValue(new Error('secret internal detail: postgres://user:pass@host/db'));
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    const res = await app.inject({ method: 'GET', url: '/roles', headers: bearer(token) });
+    const res = await app.inject({ method: 'GET', url: '/__test/boom' });
 
     expect(res.statusCode).toBe(500);
     expect(res.json()).toEqual({ message: 'Internal server error.' });
@@ -45,13 +53,9 @@ describe('generic error format', () => {
   });
 
   it('returns the same 500 for a runtime TypeError', async () => {
-    vi.spyOn(EntityManager.prototype, 'findAndCount').mockImplementation(() => {
-      (null as unknown as { x: { y: number } }).x.y = 1;
-      return undefined as never;
-    });
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    const res = await app.inject({ method: 'GET', url: '/roles', headers: bearer(token) });
+    const res = await app.inject({ method: 'GET', url: '/__test/boom-typeerror' });
 
     expect(res.statusCode).toBe(500);
     expect(res.json()).toEqual({ message: 'Internal server error.' });

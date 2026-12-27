@@ -38,8 +38,9 @@ export async function getEm(): Promise<EntityManager> {
 }
 
 /** Cria o app do zero (sem listen). Lembre de chamar `app.close()` no afterAll. */
-export async function buildApp() {
+export async function buildApp(options: { beforeReady?: (app: FastifyInstance) => void | Promise<void> } = {}) {
   const app = await setupApp();
+  await options.beforeReady?.(app);
   await app.ready();
   if (!orm) {
     orm = (app as unknown as { orm: MikroORM }).orm;
