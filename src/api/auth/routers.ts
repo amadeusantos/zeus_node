@@ -1,7 +1,7 @@
 import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { AuthenticateSchema, TokenSchema } from './schemas.js';
 import { RequestContext } from '@mikro-orm/core';
-import { User } from '../../infrastructure/mikro-orm/entities/user.entity.js';
+import { User } from '../../modules/user/user.entity.js';
 import argon2 from 'argon2';
 import { InvalidCredentialsException, UserInactiveException } from './exceptions.js';
 

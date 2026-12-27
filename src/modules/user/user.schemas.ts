@@ -1,6 +1,6 @@
 import { Collection } from '@mikro-orm/core';
 import { z } from 'zod';
-import { IRole } from '../../infrastructure/mikro-orm/index.js';
+import type { IRole } from '../role/role.entity.js';
 
 export const UserQuerySchema = z.object({
     page: z.coerce.number().optional().default(1),
@@ -31,6 +31,14 @@ export const UserUpdateSchema = z.object({
     active: z.boolean().optional(),
     is_admin: z.boolean().optional(),
     role_ids: z.array(z.uuid()).optional(),
+});
+
+export const UserMinimalSchema = z.object({
+    id: z.string(),
+    full_name: z.string(),
+    email: z.string(),
+    active: z.boolean(),
+    is_admin: z.boolean(),
 });
 
 export const UserSchema = z.object({

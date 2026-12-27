@@ -1,6 +1,6 @@
 import { defineConfig } from '@mikro-orm/postgresql';
 import { Migrator } from '@mikro-orm/migrations';
-import { User } from './infrastructure/mikro-orm/entities/index.js';
+import { User } from './modules/user/user.entity.js';
 import { Role } from './modules/role/role.entity.js';
 import { env } from './config/env.js';
 

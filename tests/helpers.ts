@@ -3,7 +3,7 @@ import argon2 from 'argon2';
 import { MikroORM, type EntityManager } from '@mikro-orm/core';
 import type { FastifyInstance } from 'fastify';
 import config from '../src/mikro-orm.config.js';
-import { User } from '../src/infrastructure/mikro-orm/index.js';
+import { User } from '../src/modules/user/user.entity.js';
 import { Role } from '../src/modules/role/role.entity.js';
 import { bootstrap } from '../src/app.js';
 import { assertTestDatabase } from './guard.js';
