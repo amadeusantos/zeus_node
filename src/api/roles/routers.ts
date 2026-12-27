@@ -20,7 +20,7 @@ export const roleRoutes: FastifyPluginAsyncZod = async (app) => {
     return role;
   }
 
-  app.get('', { schema: { tags: ['roles'], querystring: RoleQuerySchema, security: [{ bearerAuth: [] }], preHandler: [authorization(true)], response: { 200: createPaginationSchema(RoleSchema) } } }, async (request, reply) => {
+  app.get('', { preHandler: [authorization(true)], schema: { tags: ['roles'], querystring: RoleQuerySchema, security: [{ bearerAuth: [] }], response: { 200: createPaginationSchema(RoleSchema) } } }, async (request, reply) => {
     const { page, size, ording, name, active } = request.query;
 
     const filters: FilterQuery<IRole> = {};
@@ -36,7 +36,7 @@ export const roleRoutes: FastifyPluginAsyncZod = async (app) => {
     return pagination(Role, page, size, ording, filters);
   });
 
-  app.post('', { schema: { tags: ['roles'], body: RoleCreateSchema, security: [{ bearerAuth: [] }], preHandler: [authorization(true)], response: { 201: RoleSchema } } }, async (request, reply) => {
+  app.post('', { preHandler: [authorization(true)], schema: { tags: ['roles'], body: RoleCreateSchema, security: [{ bearerAuth: [] }], response: { 201: RoleSchema } } }, async (request, reply) => {
     const { name, description, active } = request.body;
 
     await validateName(name);
@@ -54,12 +54,12 @@ export const roleRoutes: FastifyPluginAsyncZod = async (app) => {
     return reply.status(201).send(role);
   });
 
-  app.get('/:id', { schema: { tags: ['roles'], params: z.object({ id: z.uuid() }), security: [{ bearerAuth: [] }], preHandler: [authorization(true)], response: { 200: RoleSchema } } }, async (request, reply) => {
+  app.get('/:id', { preHandler: [authorization(true)], schema: { tags: ['roles'], params: z.object({ id: z.uuid() }), security: [{ bearerAuth: [] }], response: { 200: RoleSchema } } }, async (request, reply) => {
     const { id } = request.params;
     return await get_role_by_id(id);
   });
 
-  app.patch('/:id', { schema: { tags: ['roles'], params: z.object({ id: z.uuid() }), body: RoleUpdateSchema, security: [{ bearerAuth: [] }], preHandler: [authorization(true)], response: { 200: RoleSchema } } }, async (request, reply) => {
+  app.patch('/:id', { preHandler: [authorization(true)], schema: { tags: ['roles'], params: z.object({ id: z.uuid() }), body: RoleUpdateSchema, security: [{ bearerAuth: [] }], response: { 200: RoleSchema } } }, async (request, reply) => {
     const { id } = request.params;
     const role = await get_role_by_id(id);
     const { name, ...updates } = request.body;
@@ -76,7 +76,7 @@ export const roleRoutes: FastifyPluginAsyncZod = async (app) => {
     return role;
   });
 
-  app.delete('/:id', { schema: { tags: ['roles'], params: z.object({ id: z.uuid() }), security: [{ bearerAuth: [] }], preHandler: [authorization(true)], response: { 204: z.undefined() } } }, async (request, reply) => {
+  app.delete('/:id', { preHandler: [authorization(true)], schema: { tags: ['roles'], params: z.object({ id: z.uuid() }), security: [{ bearerAuth: [] }], response: { 204: z.undefined() } } }, async (request, reply) => {
     const { id } = request.params;
     const role = await get_role_by_id(id);
 
