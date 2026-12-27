@@ -35,6 +35,17 @@ describe('RoleService.create', () => {
     expect(saved).toMatchObject({ name: 'editor', description: 'can edit', active: true });
   });
 
+  it('fills created_at and updated_at on creation', async () => {
+    const before = Date.now();
+    const role = await service.create(input());
+
+    const saved = await app.db.orm.em.fork().findOneOrFail(Role, { id: role.id });
+    expect(saved.created_at).toBeInstanceOf(Date);
+    expect(saved.updated_at).toBeInstanceOf(Date);
+    expect(saved.created_at.getTime()).toBeGreaterThanOrEqual(before - 1000);
+    expect(saved.updated_at.getTime()).toBeGreaterThanOrEqual(saved.created_at.getTime() - 1000);
+  });
+
   it('rejects a duplicated name with 409', async () => {
     await service.create(input());
 
@@ -66,6 +77,18 @@ describe('RoleService.update', () => {
 
     const saved = await app.db.orm.em.fork().findOneOrFail(Role, { id: created.id });
     expect(saved).toMatchObject({ name: 'editor', description: 'new description', active: true });
+  });
+
+  it('refreshes updated_at and keeps created_at', async () => {
+    const created = await service.create(input());
+    const before = await app.db.orm.em.fork().findOneOrFail(Role, { id: created.id });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    await service.update(created.id, { description: 'changed' });
+
+    const after = await app.db.orm.em.fork().findOneOrFail(Role, { id: created.id });
+    expect(after.created_at.getTime()).toBe(before.created_at.getTime());
+    expect(after.updated_at.getTime()).toBeGreaterThan(before.updated_at.getTime());
   });
 
   it('accepts the same name for the same role', async () => {
