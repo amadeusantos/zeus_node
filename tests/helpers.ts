@@ -5,6 +5,7 @@ import type { FastifyInstance } from 'fastify';
 import config from '../src/infrastructure/mikro-orm/mikro-orm.config.js';
 import { User, Role } from '../src/infrastructure/mikro-orm/index.js';
 import { setupApp } from '../src/app.js';
+import { assertTestDatabase } from './guard.js';
 
 export const DEFAULT_PASSWORD = 'Passw0rd!x';
 
@@ -28,6 +29,7 @@ export async function buildApp() {
 }
 
 export async function cleanDatabase() {
+  assertTestDatabase();
   const o = await getOrm();
   await o.em.getConnection().execute('TRUNCATE TABLE user_roles, users, roles RESTART IDENTITY CASCADE');
 }
