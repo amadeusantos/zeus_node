@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] Um usuário não-admin recebe 403; sem token, a resposta é 401
 - [ ] A listagem retorna paginação e filtra por `name` e `active`
