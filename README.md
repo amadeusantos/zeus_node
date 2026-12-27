@@ -2,6 +2,35 @@
 
 API Fastify + MikroORM (Postgres). Veja `CLAUDE.md` e `docs/adr/` para a arquitetura.
 
+## Estrutura
+
+```
+src/
+├── server.ts            # sobe o servidor (listen)
+├── app.ts               # bootstrap(): monta o app Fastify (também usado nos testes)
+├── config/env.ts        # variáveis de ambiente validadas com Zod
+├── db.ts                # initORM(): orm, em e repositórios tipados
+├── mikro-orm.config.ts  # configuração do ORM (app e CLI)
+├── plugins/             # ORM, auth (JWT), swagger, error handler
+├── modules/             # uma pasta por feature: user, role, auth (+ common)
+├── migrations/
+└── seeders/
+tests/                   # Vitest: contratos HTTP e services
+```
+
+Cada módulo tem três camadas: `*.routes.ts` (HTTP), `*.service.ts` (regras de negócio) e `*.repository.ts` (consultas).
+
+## Comandos
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run dev` | Sobe o servidor com `tsx` e o `.env` |
+| `npm run build` | Compila para `dist/` |
+| `npm start` | Roda `dist/server.js` (precisa do `build`; as variáveis do `.env` devem estar no ambiente) |
+| `npm test` | Roda os testes (Vitest, contra o Postgres de teste) |
+| `npm run migration:*` | Migrations (veja abaixo) |
+| `npm run seed` | Cria o admin inicial (veja abaixo) |
+
 ## Migrations
 
 O schema é versionado com `@mikro-orm/migrations`, em `src/migrations/` (compiladas para `dist/migrations/`). Os scripts carregam o `.env` (`tsx --env-file=.env`), como o `npm run dev`.

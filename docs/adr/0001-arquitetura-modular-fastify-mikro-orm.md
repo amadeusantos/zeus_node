@@ -73,3 +73,14 @@ test/
 - Há mais arquivos por módulo do que hoje. Se um service ficar trivial, ele pode só repassar a chamada ao repositório.
 - A migração do código atual é uma reescrita estrutural. As rotas e os contratos HTTP de `/users`, `/roles` e `/auth` devem continuar iguais.
 - Alternativas descartadas: rotas chamando o repositório direto (os handlers ficariam gordos) e injeção de dependências com `@fastify/awilix` (uma dependência e configuração extras sem ganho claro neste tamanho de projeto).
+
+## Notas de implementação
+
+Divergências pequenas e justificadas entre a estrutura final e o texto acima. As decisões do ADR continuam valendo.
+
+- **Hash de senha em `user.password.ts`.** `hashPassword` fica em `modules/user/user.password.ts`, fora do `UserService`, para o seeder do admin reutilizar o mesmo hash argon2 sem instanciar o service. A política de senha (`PasswordSchema`) fica em `user.schemas.ts` pelo mesmo motivo.
+- **`UserService` e `RoleService` recebem o `em`.** Além do repositório, o construtor recebe o `EntityManager` (`new UserService(app.db.user, app.db.em)`), porque o `flush` é responsabilidade do service. O `AuthService` só precisa do `UserRepository`.
+- **Base comum como entidade abstrata.** `modules/common/base.entity.ts` define `BaseEntity` com `defineEntity({ abstract: true })`, com `id` (UUID), `created_at` e `updated_at`, e as entidades a estendem.
+- **Seeders.** `DatabaseSeeder` chama o `AdminSeeder`, que lê `ADMIN_EMAIL` e `ADMIN_PASSWORD` do ambiente e é idempotente.
+- **Testes em `tests/`.** O diretório se chama `tests/` (e não `test/`) e inclui testes de contrato HTTP e de services. O schema do banco de teste é recriado pelo `globalSetup` aplicando as migrations.
+- **Sem `reflect-metadata`.** `reflect-metadata` e `@mikro-orm/reflection` foram removidos, e as opções `experimentalDecorators` e `emitDecoratorMetadata` saíram do `tsconfig.json`.
