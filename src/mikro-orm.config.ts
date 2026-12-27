@@ -2,10 +2,11 @@ import { defineConfig } from '@mikro-orm/postgresql';
 import { Migrator } from '@mikro-orm/migrations';
 import { User } from './modules/user/user.entity.js';
 import { Role } from './modules/role/role.entity.js';
+import { BaseEntity } from './modules/common/base.entity.js';
 import { env } from './config/env.js';
 
 export default defineConfig({
-  entities: [User, Role],
+  entities: [BaseEntity, User, Role],
   dbName: env.DB_NAME,
   user: env.DB_USER,
   password: env.DB_PASSWORD,

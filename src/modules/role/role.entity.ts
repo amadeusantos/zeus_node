@@ -1,11 +1,11 @@
 import { defineEntity, type InferEntity, p } from '@mikro-orm/core';
-import { randomUUID } from 'crypto';
+import { BaseEntity } from '../common/base.entity.js';
 import { RoleRepository } from './role.repository.js';
 
 export const Role = defineEntity({
   name: 'roles',
+  extends: BaseEntity,
   properties: {
-    id: p.uuid().primary().onCreate(() => randomUUID()),
     name: p.string().length(128).unique().index(),
     description: p.string(),
     active: p.boolean().default(true),

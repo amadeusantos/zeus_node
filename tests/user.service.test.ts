@@ -43,6 +43,17 @@ describe('UserService.create', () => {
     expect(saved).toMatchObject({ full_name: 'Test User', email: 'user@example.com', active: true, is_admin: false });
   });
 
+  it('fills created_at and updated_at on creation', async () => {
+    const before = Date.now();
+    const user = await service.create(input());
+
+    const saved = await load(user.id);
+    expect(saved.created_at).toBeInstanceOf(Date);
+    expect(saved.updated_at).toBeInstanceOf(Date);
+    expect(saved.created_at.getTime()).toBeGreaterThanOrEqual(before - 1000);
+    expect(saved.updated_at.getTime()).toBeGreaterThanOrEqual(saved.created_at.getTime() - 1000);
+  });
+
   it('stores the password as an argon2 hash, never in plain text', async () => {
     const user = await service.create(input());
 
@@ -125,6 +136,18 @@ describe('UserService.update', () => {
     const saved = await load(created.id);
     expect(saved).toMatchObject({ full_name: 'New Name', email: 'user@example.com', active: true });
     expect(await argon2.verify(saved.password, DEFAULT_PASSWORD)).toBe(true);
+  });
+
+  it('refreshes updated_at and keeps created_at', async () => {
+    const created = await service.create(input());
+    const before = await load(created.id);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    await service.update(created.id, { full_name: 'New Name' });
+
+    const after = await load(created.id);
+    expect(after.created_at.getTime()).toBe(before.created_at.getTime());
+    expect(after.updated_at.getTime()).toBeGreaterThan(before.updated_at.getTime());
   });
 
   it('accepts the same email for the same user', async () => {
