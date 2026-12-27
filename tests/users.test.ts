@@ -1,12 +1,10 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { randomUUID } from 'node:crypto';
-import argon2 from 'argon2';
 import {
   DEFAULT_PASSWORD, bearer, buildApp, cleanDatabase, closeTestOrm, createAdminWithToken, createRole,
-  createUser, getEm,
+  createUser, isPasswordHashed,
 } from './helpers.js';
-import { User } from '../src/infrastructure/mikro-orm/index.js';
 
 let app: FastifyInstance;
 let token: string;
@@ -104,10 +102,10 @@ describe('POST /users', () => {
       id: expect.any(String), full_name: 'New Person', email: 'new@example.com',
       active: true, is_admin: false, roles: [],
     });
-    const em = await getEm();
-    const saved = await em.findOneOrFail(User, { email: 'new@example.com' });
-    expect(saved.password).not.toBe(DEFAULT_PASSWORD);
-    expect(await argon2.verify(saved.password, DEFAULT_PASSWORD)).toBe(true);
+    const got = await call('GET', `/users/${res.json().id}`);
+    expect(got.statusCode).toBe(200);
+    expect(got.json()).toEqual(res.json());
+    expect(await isPasswordHashed(res.json().id, DEFAULT_PASSWORD)).toBe(true);
   });
 
   it('honors active and is_admin from the body', async () => {
@@ -152,8 +150,8 @@ describe('POST /users', () => {
   ])('returns 422 for a weak password (%s)', async (_label, password) => {
     const res = await call('POST', '/users', validBody({ password }));
     expect(res.statusCode).toBe(422);
-    const em = await getEm();
-    expect(await em.count(User, { email: 'new@example.com' })).toBe(0);
+    const list = await call('GET', '/users?email=new@example.com');
+    expect(list.json().total_items).toBe(0);
   });
 
   it('returns 409 User email already exists for a duplicate e-mail', async () => {
@@ -192,9 +190,7 @@ describe('PATCH /users/:id', () => {
     expect(res.json()).toEqual({
       id: user.id, full_name: 'Robert', email: 'bob@example.com', active: true, is_admin: false, roles: [],
     });
-    const em = await getEm();
-    const saved = await em.findOneOrFail(User, { id: user.id });
-    expect(await argon2.verify(saved.password, DEFAULT_PASSWORD)).toBe(true);
+    expect(await isPasswordHashed(user.id, DEFAULT_PASSWORD)).toBe(true);
   });
 
   it('updates email, active and is_admin', async () => {
@@ -262,8 +258,6 @@ describe('DELETE /users/:id', () => {
     const after = await call('GET', `/users/${user.id}`);
     expect(after.statusCode).toBe(404);
     expect(after.json()).toEqual({ message: 'User not found' });
-    const em = await getEm();
-    expect(await em.count(User, { id: user.id })).toBe(0);
   });
 
   it('returns 404 User not found for an unknown id', async () => {

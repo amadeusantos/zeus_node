@@ -120,3 +120,22 @@ export async function createUserWithToken(app: FastifyInstance, overrides: UserO
 }
 
 export const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
+
+/** Marca o usuário como inativo direto no banco. */
+export async function deactivateUser(id: string) {
+  const em = await getEm();
+  await em.nativeUpdate(User, { id }, { active: false });
+}
+
+/** Remove o usuário direto no banco. */
+export async function removeUser(id: string) {
+  const em = await getEm();
+  await em.nativeDelete(User, { id });
+}
+
+/** True se a senha está salva como hash argon2 (nunca em texto puro) e confere com `password`. */
+export async function isPasswordHashed(userId: string, password: string) {
+  const em = await getEm();
+  const saved = await em.findOneOrFail(User, { id: userId });
+  return saved.password !== password && (await argon2.verify(saved.password, password));
+}
