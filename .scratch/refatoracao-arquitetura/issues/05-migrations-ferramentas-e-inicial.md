@@ -4,7 +4,7 @@
 
 **Blocked by:** 04
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] `@mikro-orm/migrations` está instalado e configurado na configuração compartilhada do ORM
 - [ ] Há scripts npm para criar uma migration, aplicar as pendentes e ver o status
