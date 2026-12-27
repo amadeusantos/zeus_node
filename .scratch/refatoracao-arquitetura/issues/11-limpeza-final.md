@@ -4,7 +4,7 @@
 
 **Blocked by:** 08, 09, 10
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] Os diretórios antigos (`api`, `infrastructure`) foram removidos e nada os referencia
 - [ ] `reflect-metadata` e `@mikro-orm/reflection` saíram das dependências e do código
