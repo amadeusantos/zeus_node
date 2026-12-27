@@ -1,4 +1,3 @@
-import 'reflect-metadata';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp, cleanDatabase, closeTestOrm, createRole, createUser, DEFAULT_PASSWORD, WRONG_PASSWORD } from './helpers.js';

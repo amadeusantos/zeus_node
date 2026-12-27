@@ -1,4 +1,3 @@
-import 'reflect-metadata';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import argon2 from 'argon2';
 import type { FastifyInstance } from 'fastify';
