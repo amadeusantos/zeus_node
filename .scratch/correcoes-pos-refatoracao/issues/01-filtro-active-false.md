@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] `GET /users?active=false` e `GET /roles?active=false` devolvem só os registros inativos
 - [ ] `?active=true` continua devolvendo só os ativos, e sem o parâmetro a listagem não filtra por `active`
