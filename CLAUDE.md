@@ -12,6 +12,8 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 Módulos por feature em `src/modules/<feature>/`, com três camadas: rotas, service e repositório. A infraestrutura (ORM, auth, swagger, erros) fica em `src/plugins/` e o banco é acessado por `app.db`. Veja `docs/adr/0001-arquitetura-modular-fastify-mikro-orm.md`.
 
+**Nos testes, nunca crie um segundo `MikroORM.init()` no mesmo processo:** use o ORM do app. As entidades `defineEntity` são singletons de módulo, e com dois ORMs o `UnitOfWork` descarta os DELETEs sem dar erro (veja a issue 01b).
+
 ## Como trabalhar nas issues
 
 - **Commits sem assinatura:** não adicione `Co-Authored-By`, "Generated with Claude Code" nem nenhuma outra linha de atribuição em commits ou PRs.
