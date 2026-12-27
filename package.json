@@ -4,10 +4,13 @@
   "description": "",
   "main": "index.js",
   "type": "module",
+  "engines": {
+    "node": ">=22.9.0"
+  },
   "scripts": {
     "dev": "tsx --env-file=.env src/server.ts",
     "build": "tsc",
-    "start": "node dist/server.js",
+    "start": "node --env-file-if-exists=.env dist/server.js",
     "test": "vitest",
     "mikro-orm": "tsx --env-file=.env node_modules/@mikro-orm/cli/cli.js",
     "migration:create": "npm run mikro-orm -- migration:create",
