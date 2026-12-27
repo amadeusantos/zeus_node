@@ -11,8 +11,13 @@ const AdminCredentialsSchema = z.object({
   ADMIN_PASSWORD: PasswordSchema,
 });
 
+export interface AdminCredentials {
+  email: string;
+  password: string;
+}
+
 /** Valida `ADMIN_EMAIL` e `ADMIN_PASSWORD` (senha com a mesma política da API) ou lança um erro claro. */
-export function loadAdminCredentials(source: { ADMIN_EMAIL?: string | undefined; ADMIN_PASSWORD?: string | undefined }) {
+export function loadAdminCredentials(source: { ADMIN_EMAIL?: string | undefined; ADMIN_PASSWORD?: string | undefined }): AdminCredentials {
   const parsed = AdminCredentialsSchema.safeParse(source);
 
   if (!parsed.success) {
