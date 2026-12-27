@@ -1,5 +1,6 @@
 import { defineConfig } from '@mikro-orm/postgresql';
 import { Migrator } from '@mikro-orm/migrations';
+import { SeedManager } from '@mikro-orm/seeder';
 import { User } from './modules/user/user.entity.js';
 import { Role } from './modules/role/role.entity.js';
 import { BaseEntity } from './modules/common/base.entity.js';
@@ -13,11 +14,15 @@ export default defineConfig({
   host: env.DB_HOST,
   port: env.DB_PORT,
   pool: { max: env.DB_POOL_SIZE },
-  extensions: [Migrator],
+  extensions: [Migrator, SeedManager],
   migrations: {
     path: 'dist/migrations',
     pathTs: 'src/migrations',
     snapshot: false,
+  },
+  seeder: {
+    path: 'dist/seeders',
+    pathTs: 'src/seeders',
   },
   debug: env.NODE_ENV === 'dev',
 });

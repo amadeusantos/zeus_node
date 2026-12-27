@@ -11,6 +11,9 @@ const envSchema = z.object({
     JWT_SECRET: z.string().nonempty(),
     APP_PORT: z.coerce.number().int().positive().default(3000),
     ARGON2_SALT_LENGTH: z.coerce.number().int().positive().default(16),
+    // Usadas só pelo seeder do admin inicial (npm run seed); o app não precisa delas.
+    ADMIN_EMAIL: z.string().optional(),
+    ADMIN_PASSWORD: z.string().optional(),
 })
 
 const _env = envSchema.safeParse(process.env)

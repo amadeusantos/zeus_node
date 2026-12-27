@@ -34,6 +34,18 @@ insert into mikro_orm_migrations (name) values ('Migration20261227210552_initial
 
 Depois confira com `npm run migration:pending` (deve responder `No pending migrations`) e use `migration:up` normalmente para as próximas.
 
+## Seeder (admin inicial)
+
+Num banco novo, depois das migrations, rode o seeder para criar o admin inicial (`is_admin` e `active` verdadeiros), com as credenciais do `.env`:
+
+```bash
+# .env: ADMIN_EMAIL e ADMIN_PASSWORD (a senha segue a mesma política da API)
+npm run migration:up
+npm run seed
+```
+
+`ADMIN_EMAIL` e `ADMIN_PASSWORD` só são exigidas pelo seeder; sem elas (ou com senha fora da política) ele falha com uma mensagem clara. Se já existir um usuário com o `ADMIN_EMAIL`, o seeder não altera nada (nem senha, nem `is_admin`, nem `active`) e termina sem erro, então pode ser rodado de novo com segurança.
+
 ## Testes
 
 `npm test` usa o Postgres de teste (`.env.test`, veja `.env.test.example`). O setup global derruba o schema e o recria aplicando as migrations.
