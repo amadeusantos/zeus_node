@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import {
-  DEFAULT_PASSWORD, bearer, buildApp, cleanDatabase, closeTestOrm, createAdmin, createRole,
+  DEFAULT_PASSWORD, WRONG_PASSWORD, bearer, buildApp, cleanDatabase, closeTestOrm, createAdmin, createRole,
   createUser, createUserWithToken, getEm, login,
 } from './helpers.js';
 import { User } from '../src/infrastructure/mikro-orm/index.js';
@@ -33,14 +33,14 @@ describe('POST /auth/authenticate', () => {
 
   it('returns 401 for a wrong password', async () => {
     const user = await createUser();
-    const res = await authenticate({ email: user.email, password: 'Wrong-pass1!' });
+    const res = await authenticate({ email: user.email, password: WRONG_PASSWORD });
     expect(res.statusCode).toBe(401);
     expect(res.json()).toEqual({ message: 'Invalid email or password' });
   });
 
   it('returns the same 401 for an unknown e-mail, not revealing it exists', async () => {
     const known = await createUser();
-    const wrongPassword = await authenticate({ email: known.email, password: 'Wrong-pass1!' });
+    const wrongPassword = await authenticate({ email: known.email, password: WRONG_PASSWORD });
     const unknown = await authenticate({ email: 'nobody@example.com', password: DEFAULT_PASSWORD });
 
     expect(unknown.statusCode).toBe(401);
@@ -58,7 +58,7 @@ describe('POST /auth/authenticate', () => {
   it('returns 401 (not 403) for an inactive user with a wrong password', async () => {
     // Current behavior: the password is checked before the active flag.
     const user = await createUser({ active: false });
-    const res = await authenticate({ email: user.email, password: 'Wrong-pass1!' });
+    const res = await authenticate({ email: user.email, password: WRONG_PASSWORD });
     expect(res.statusCode).toBe(401);
   });
 

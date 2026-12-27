@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import argon2 from 'argon2';
 import { MikroORM, type EntityManager } from '@mikro-orm/core';
 import type { FastifyInstance } from 'fastify';
@@ -7,7 +7,14 @@ import { User, Role } from '../src/infrastructure/mikro-orm/index.js';
 import { setupApp } from '../src/app.js';
 import { assertTestDatabase } from './guard.js';
 
-export const DEFAULT_PASSWORD = 'Passw0rd!x';
+/**
+ * Senhas geradas a cada execução, e não literais, para não ficarem hardcoded no repositório.
+ * O prefixo `Aa1!` garante maiúscula, minúscula, dígito e especial (política da API).
+ */
+const generatePassword = () => `Aa1!${randomBytes(12).toString('base64url')}`;
+
+export const DEFAULT_PASSWORD = generatePassword();
+export const WRONG_PASSWORD = generatePassword();
 
 let orm: MikroORM | undefined;
 
