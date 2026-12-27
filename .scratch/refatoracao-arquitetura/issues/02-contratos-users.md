@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] Um usuário não-admin recebe 403 `User not authorized`; sem token, a resposta é 401
 - [ ] A listagem retorna paginação (`page`, `size`, `total_items`, `total_pages`, `result`), ordena por `ording` (`campo` / `-campo`) e filtra por `email`, `active` e `full_name_contains` (sem diferenciar maiúsculas)

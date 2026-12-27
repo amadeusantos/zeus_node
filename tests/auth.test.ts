@@ -2,9 +2,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import {
   DEFAULT_PASSWORD, WRONG_PASSWORD, bearer, buildApp, cleanDatabase, closeTestOrm, createAdmin, createRole,
-  createUser, createUserWithToken, getEm, login,
+  createUser, createUserWithToken, deactivateUser, login, removeUser,
 } from './helpers.js';
-import { User } from '../src/infrastructure/mikro-orm/index.js';
 
 let app: FastifyInstance;
 beforeAll(async () => { app = await buildApp(); });
@@ -129,8 +128,7 @@ describe('GET /auth/authenticated', () => {
     const { user, token } = await createUserWithToken(app);
     expect((await me(bearer(token))).statusCode).toBe(200);
 
-    const em = await getEm();
-    await em.nativeUpdate(User, { id: user.id }, { active: false });
+    await deactivateUser(user.id);
 
     const res = await me(bearer(token));
     expect(res.statusCode).toBe(401);
@@ -141,8 +139,7 @@ describe('GET /auth/authenticated', () => {
 
   it('stops authenticating a token whose user was removed', async () => {
     const { user, token } = await createUserWithToken(app);
-    const em = await getEm();
-    await em.nativeDelete(User, { id: user.id });
+    await removeUser(user.id);
 
     const res = await me(bearer(token));
     expect(res.statusCode).toBe(401);

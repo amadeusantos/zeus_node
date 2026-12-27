@@ -38,8 +38,9 @@ export async function getEm(): Promise<EntityManager> {
 }
 
 /** Cria o app do zero (sem listen). Lembre de chamar `app.close()` no afterAll. */
-export async function buildApp() {
+export async function buildApp(options: { beforeReady?: (app: FastifyInstance) => void | Promise<void> } = {}) {
   const app = await setupApp();
+  await options.beforeReady?.(app);
   await app.ready();
   if (!orm) {
     orm = (app as unknown as { orm: MikroORM }).orm;
@@ -119,3 +120,22 @@ export async function createUserWithToken(app: FastifyInstance, overrides: UserO
 }
 
 export const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
+
+/** Marca o usuário como inativo direto no banco. */
+export async function deactivateUser(id: string) {
+  const em = await getEm();
+  await em.nativeUpdate(User, { id }, { active: false });
+}
+
+/** Remove o usuário direto no banco. */
+export async function removeUser(id: string) {
+  const em = await getEm();
+  await em.nativeDelete(User, { id });
+}
+
+/** True se a senha está salva como hash argon2 (nunca em texto puro) e confere com `password`. */
+export async function isPasswordHashed(userId: string, password: string) {
+  const em = await getEm();
+  const saved = await em.findOneOrFail(User, { id: userId });
+  return saved.password !== password && (await argon2.verify(saved.password, password));
+}
