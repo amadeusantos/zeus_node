@@ -12,16 +12,20 @@ import swaggerUi from '@fastify/swagger-ui';
 import fastifyJwt from '@fastify/jwt';
 import { env } from './config/index.js';
 
-const app = fastify({
-  logger: {
-    transport: {
-      target: "@fastify/one-line-logger",
-    },
-  },
-}).withTypeProvider<ZodTypeProvider>();
-
 export const setupApp = async () => {
+  const app = fastify({
+    logger: {
+      transport: {
+        target: "@fastify/one-line-logger",
+      },
+    },
+  }).withTypeProvider<ZodTypeProvider>();
+
   const orm = await MikroORM.init(config);
+
+  app.addHook('onClose', async () => {
+    await orm.close();
+  });
 
   // Expose ORM globally if needed
   app.decorate('orm', orm);

@@ -147,3 +147,6 @@ dist
 .agents/
 .claude/skills/
 .claude/settings.local.json
+
+# Env de teste local (copie de .env.test.example)
+.env.test
