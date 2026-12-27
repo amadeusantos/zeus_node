@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] `npm start` carrega o `.env` quando ele existe
 - [ ] Num ambiente sem `.env`, como um container de produção que recebe as variáveis pelo ambiente, `npm start` continua funcionando e não falha por causa do arquivo ausente. Uma opção é o `--env-file-if-exists` do Node (o projeto usa Node 24). Se a opção escolhida exigir uma versão mínima do Node, registre isso em `engines` no `package.json`; em caso de dúvida, pergunte
