@@ -4,7 +4,7 @@
 
 **Blocked by:** 05, 07
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] Há uma base comum de entidade em `common` com o id UUID, `created_at` e `updated_at`, usada por user e role
 - [ ] `created_at` é preenchido na criação e `updated_at` em cada atualização
