@@ -49,9 +49,10 @@ export const authPlugin = fp(async (app) => {
       }
 
       request.userPrincipal = principal;
-    } catch (error: any) {
+    } catch (error) {
       // Sem header: "Not authenticated". Qualquer outra falha (inclusive usuário inativo ou removido): "Token is invalid or expired".
-      if (error.code === 'FST_JWT_NO_AUTHORIZATION_IN_HEADER') {
+      const code = error instanceof Error && 'code' in error ? error.code : undefined;
+      if (code === 'FST_JWT_NO_AUTHORIZATION_IN_HEADER') {
         throw new NotAuthenticatedError();
       }
       throw new TokenInvalidError();
